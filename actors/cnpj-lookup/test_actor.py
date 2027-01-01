@@ -7,6 +7,8 @@ import json
 import urllib.error
 from pathlib import Path
 
+import pytest
+
 import actor_main
 import cnpj_client
 
@@ -228,3 +230,77 @@ def test_upstash_atomic_gate_fails_closed_without_upstream_or_charge() -> None:
     assert "fail-closed" in out[0]["error"]
     assert upstream_called == []
     assert charged == []
+
+
+# 12.ABC.345/01DE-35 is the worked example published by Receita Federal and Serpro.
+@pytest.mark.parametrize(
+    "raw", ["12.ABC.345/01DE-35", "12ABC34501DE35", "12.abc.345/01de-35", " CNPJ: 12.ABC.345/01DE-35 "]
+)
+def test_alphanumeric_cnpj_is_valid_in_any_notation(raw: str) -> None:
+    assert cnpj_client.sanitize_cnpj(raw) == "12ABC34501DE35"
+    assert cnpj_client.is_valid_cnpj(raw)
+    assert cnpj_client.format_cnpj(raw) == "12.ABC.345/01DE-35"
+
+
+def test_first_alphanumeric_cnpj_ever_issued_is_valid() -> None:
+    # A Banco do Brasil branch, announced by Receita Federal on 2026-07-31.
+    assert cnpj_client.is_valid_cnpj("00.000.000/E08G-12")
+
+
+@pytest.mark.parametrize("raw", ["00.000.000/0001-91", "00000000000191", "CNPJ 00.000.000/0001-91"])
+def test_numeric_cnpj_is_still_valid(raw: str) -> None:
+    assert cnpj_client.is_valid_cnpj(raw)
+    assert cnpj_client.format_cnpj(raw) == "00.000.000/0001-91"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "12ABC34501DE36",  # wrong second check digit
+        "12ABC34501DE45",  # wrong first check digit
+        "12ABD34501DE35",  # one letter changed
+        "12ABC34501DE3A",  # check digits must be numeric
+        "12ABC34501DE3",  # too short
+        "12ABC34501DE350",  # too long
+        "12ÁBC34501DE35",  # accented letter is not part of the format
+        "00000000000000",
+        "",
+    ],
+)
+def test_malformed_cnpj_is_rejected(raw: str) -> None:
+    assert not cnpj_client.is_valid_cnpj(raw)
+
+
+def test_alphanumeric_cnpj_reaches_both_providers_with_letters() -> None:
+    cnpj_client.reset_state()
+    urls: list[str] = []
+
+    def not_found(req, timeout=5.0):
+        urls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b""))
+
+    for fetch in (cnpj_client.fetch_cnpj_brasilapi, cnpj_client.fetch_cnpj_receitaws):
+        assert fetch("12.abc.345/01de-35", sleep_fn=lambda _: None, urlopen_fn=not_found) is None
+    assert urls == [
+        "https://brasilapi.com.br/api/cnpj/v1/12ABC34501DE35",
+        "https://receitaws.com.br/v1/cnpj/12ABC34501DE35",
+    ]
+
+
+def test_alphanumeric_cnpj_dedupes_and_charges_once() -> None:
+    charged, calls = [], []
+
+    async def fake_charge(name: str, count: int) -> None:
+        charged.append((name, count))
+
+    out = asyncio.run(
+        actor_main.run_actor(
+            ["12.ABC.345/01DE-35", "12abc34501de35"],
+            charge_fn=fake_charge,
+            fetch_primary=lambda c: calls.append(c) or _sample_raw(),
+            fetch_fallback=lambda _: None,
+            sleep_fn=lambda _: None,
+        )
+    )
+    assert [r["cnpj"] for r in out] == ["12.ABC.345/01DE-35"]
+    assert calls == ["12ABC34501DE35"] and charged == [("cnpj-looked-up", 1)]
