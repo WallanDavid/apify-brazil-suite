@@ -1,0 +1,24 @@
+{
+  "actorSpecification": 1,
+  "name": "brazil-cnpj-pj-lookup",
+  "title": "Brazil CNPJ Registry Validator & Lookup (LGPD-Safe, PJ Only)",
+  "description": "On-demand validation and public legal-entity (PJ) lookup for Brazilian CNPJs via BrasilAPI/ReceitaWS open data. Returns Razao Social, status, porte, capital social, CNAE, and city/state. Excludes personal PF data (QSA, CPF, email) for LGPD safety. Max 25 CNPJs/run.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": false,
+  "dockerfile": "./Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "readme": "../README.md",
+  "pricing": {
+    "model": "PAY_PER_EVENT",
+    "events": {
+      "cnpj-looked-up": {
+        "eventTitle": "Valid CNPJ looked up (PJ registry)",
+        "eventDescription": "Charged once per unique, mathematically valid CNPJ successfully retrieved from public Receita Federal data.",
+        "eventPriceUsd": 0.0008,
+        "pricePerUnitUsd": 0.0008
+      }
+    }
+  }
+}

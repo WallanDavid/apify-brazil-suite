@@ -1,0 +1,29 @@
+---
+import "./base.css";
+const { title, description, lang = "pt-BR" } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const home = `${import.meta.env.BASE_URL}/`.replace("//", "/");
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content={lang.replace("-", "_")} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={`${home}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${home}sitemap-index.xml`} />
+  </head>
+  <body>
+    <header><a href={home}>Apify Brazil Suite</a></header>
+    <main><slot /></main>
+    <footer><a href="https://github.com/WallanDavid/apify-brazil-suite">Código no GitHub</a></footer>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "title": "Brazil CNPJ PJ Lookup Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "cnpjs": {
+      "title": "CNPJs (max 25 per run)",
+      "type": "array",
+      "description": "List of Brazilian CNPJs (formatted or digits only) for on-demand validation and public legal-entity (PJ) lookup. Duplicates are deduplicated; invalid check-digits are not charged.",
+      "editor": "stringList",
+      "maxItems": 25,
+      "default": ["00.000.000/0001-91"]
+    },
+    "delaySeconds": {
+      "title": "Delay between upstream requests (seconds)",
+      "type": "number",
+      "description": "Respectful throttling between requests to public Receita Federal mirrors (minimum 1.0s).",
+      "default": 1.0,
+      "minimum": 1.0,
+      "maximum": 5.0
+    }
+  },
+  "required": ["cnpjs"]
+}

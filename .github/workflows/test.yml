@@ -1,0 +1,23 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        actor: [cnpj-lookup, seo-aeo-auditor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx pytest
+        working-directory: actors/${{ matrix.actor }}
+      - name: Conferir os JSON
+        run: find n8n examples actors -name '*.json' -print0 | xargs -0 -n1 python3 -m json.tool > /dev/null

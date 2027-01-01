@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+const actors = [
+  ["brazil-cnpj-pj-lookup", "Consulta de CNPJ", "Valida e consulta empresas em fontes públicas. Não devolve sócios, e-mail nem telefone.", "0,80 por mil CNPJs encontrados"],
+  ["brazil-gupy-jobs-scraper", "Vagas da Gupy", "Busca por termo, modalidade e estado.", "0,90 por mil vagas"],
+  ["brazil-infojobs-scraper", "Vagas do InfoJobs", "Busca por termo, com paginação.", "0,90 por mil vagas"],
+  ["seo-aeo-auditor", "Auditoria de SEO", "Confere metadados, dados estruturados e se robôs de IA podem ler o site.", "10,00 por mil páginas"],
+];
+const code = `curl -X POST "https://api.apify.com/v2/acts/wallandavid~brazil-cnpj-pj-lookup/run-sync-get-dataset-items" \\
+  -H "Authorization: Bearer $APIFY_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"cnpjs": ["00.000.000/0001-91"]}'`;
+---
+<Base title="Dados públicos do Brasil na Apify" description="Actors para consultar CNPJ e vagas da Gupy e do InfoJobs por API, n8n ou MCP, com cobrança por resultado.">
+  <h1>Dados públicos do Brasil, prontos para o seu fluxo</h1>
+  <p>Consulte empresas e vagas por API, n8n ou assistente de IA. Você paga só pelos resultados entregues.</p>
+  <h2>Actors</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Actor</th><th>O que faz</th><th>Preço (US$)</th></tr></thead>
+    <tbody>{actors.map(([slug, name, text, price]) => <tr><td><a href={`https://apify.com/wallandavid/${slug}`}>{name}</a></td><td>{text}</td><td>{price}</td></tr>)}</tbody>
+  </table></div>
+  <h2>Primeira consulta</h2>
+  <p>Crie um token em <a href="https://console.apify.com/settings/integrations">Apify Console</a> e rode:</p>
+  <pre tabindex="0"><code>{code}</code></pre>
+  <p>Há exemplos em <a href="https://github.com/WallanDavid/apify-brazil-suite/tree/main/examples">Python e MCP</a> e <a href="https://github.com/WallanDavid/apify-brazil-suite/tree/main/n8n">fluxos prontos para n8n</a>.</p>
+</Base>

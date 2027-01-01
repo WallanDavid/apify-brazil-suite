@@ -1,0 +1,24 @@
+{
+  "actorSpecification": 1,
+  "name": "seo-aeo-auditor",
+  "title": "SEO, GEO & AEO Technical Auditor — AI Crawler Check & JSON-LD (MCP)",
+  "description": "Fast SEO, GEO & AEO audit API and MCP tool. Checks robots.txt for GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot, and Google-Extended, counts JSON-LD schemas, and validates canonical, OpenGraph, meta description, and H1/H2 tags. $0.01/URL, HTTP 200 only.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": false,
+  "dockerfile": "./Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "readme": "../README.md",
+  "pricing": {
+    "model": "PAY_PER_EVENT",
+    "events": {
+      "page-audited": {
+        "eventTitle": "URL audited for SEO & AEO",
+        "eventDescription": "Charged once per URL successfully fetched and audited.",
+        "eventPriceUsd": 0.01,
+        "pricePerUnitUsd": 0.01
+      }
+    }
+  }
+}

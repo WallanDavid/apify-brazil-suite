@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "apify-brazil": {
+      "url": "https://mcp.apify.com/?actors=wallandavid/brazil-cnpj-pj-lookup,wallandavid/brazil-gupy-jobs-scraper,wallandavid/brazil-infojobs-scraper",
+      "headers": { "Authorization": "Bearer SEU_TOKEN" }
+    }
+  }
+}

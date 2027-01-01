@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Brazil CNPJ PJ Lookup Output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "LGPD-Safe Legal Entity (PJ) Results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
