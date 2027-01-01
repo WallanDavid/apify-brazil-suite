@@ -40,7 +40,10 @@ def reset_state() -> None:
 
 
 def sanitize_cnpj(cnpj_str: str) -> str:
-    return re.sub(r"\D", "", cnpj_str or "")
+    """Uppercase and drop punctuation, keeping letters (alphanumeric CNPJ, in use since July 2026)."""
+    c = re.sub(r"[^0-9A-Z]", "", (cnpj_str or "").upper())
+    # "CNPJ: 00.000.000/0001-91" is a common paste; the label is not part of the number.
+    return c[4:] if len(c) == 18 and c.startswith("CNPJ") else c
 
 
 def format_cnpj(cnpj_str: str) -> str:
@@ -52,11 +55,13 @@ def format_cnpj(cnpj_str: str) -> str:
 
 def is_valid_cnpj(cnpj_str: str) -> bool:
     c = sanitize_cnpj(cnpj_str)
-    if len(c) != 14 or len(set(c)) == 1:
+    # 12 alphanumeric characters + 2 check digits, which are always numeric.
+    if not re.fullmatch(r"[0-9A-Z]{12}[0-9]{2}", c) or len(set(c)) == 1:
         return False
 
     def _calc_digit(base: str, weights: list[int]) -> str:
-        total = sum(int(d) * w for d, w in zip(base, weights))
+        # Receita Federal rule: ASCII code minus 48, so "0"-"9" are 0-9 and "A" is 17.
+        total = sum((ord(ch) - 48) * w for ch, w in zip(base, weights))
         rem = total % 11
         return "0" if rem < 2 else str(11 - rem)
 
